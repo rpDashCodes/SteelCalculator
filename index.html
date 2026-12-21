@@ -77,18 +77,30 @@ line-height:1.9;overflow-wrap:anywhere
 .line{border-bottom:1px dashed #ddd;padding:7px 0}
 .note{font-size:11px;color:#666;margin-top:12px;line-height:1.5}
 .footer{text-align:center;padding:15px;color:#888;font-size:11px}
+
 @media(max-width:380px){
 .row{gap:8px}
 .content{padding:14px}
 }
+
 @media print{
 body{background:white;padding:0}
 .container{max-width:100%;box-shadow:none}
-.header{background:#173b68!important;color:white!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.header{
+background:#173b68!important;
+color:white!important;
+-webkit-print-color-adjust:exact;
+print-color-adjust:exact
+}
 .content{padding:12px}
 button{display:none!important}
 .result{display:block!important;background:white}
-.answer{background:#0878d1!important;color:white!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.answer{
+background:#0878d1!important;
+color:white!important;
+-webkit-print-color-adjust:exact;
+print-color-adjust:exact
+}
 .process{border:1px solid #ddd}
 .section{break-after:avoid}
 }
@@ -123,6 +135,7 @@ button{display:none!important}
 <label>Length (A)</label>
 <input type="number" id="A" placeholder="mm">
 </div>
+
 <div class="field">
 <label>Width (B)</label>
 <input type="number" id="B" placeholder="mm">
@@ -134,25 +147,33 @@ button{display:none!important}
 <label>Clear Cover (mm)</label>
 <input type="number" id="cover" value="40">
 </div>
+
 <div class="field">
 <label>Bar Diameter (mm)</label>
 <input type="number" id="sdia" value="8">
 </div>
 </div>
 
+<!-- MODIFIED BEND DEDUCTION -->
+
+<div class="section">BEND DEDUCTION</div>
+
 <div class="field">
-<label>90° Bend Deduction (d)</label>
-<input type="number" id="bend90" value="2">
+<label>Number of 90° Bends</label>
+<input type="number" id="bend90" placeholder="Enter value" value="2">
+<div class="unit">Formula: Value × 2 × d</div>
 </div>
 
 <div class="field">
-<label>135° Hook Length (d)</label>
+<label>135° Hook Length (Standard: 10d)</label>
 <input type="number" id="hook135" value="10">
+<div class="unit">Formula: 10 × d</div>
 </div>
 
 <div class="field">
-<label>135° Bend Deduction (d)</label>
-<input type="number" id="deduct135" value="3">
+<label>Number of 135° Bends</label>
+<input type="number" id="deduct135" placeholder="Enter value" value="2">
+<div class="unit">Formula: Value × 3 × d</div>
 </div>
 
 <div class="field">
@@ -191,6 +212,7 @@ button{display:none!important}
 <label>Length of One Bar (Meter)</label>
 <input type="number" id="barLength" value="12">
 </div>
+
 <div class="field">
 <label>Number of Bars</label>
 <input type="number" id="quantity" value="1">
@@ -206,6 +228,7 @@ button{display:none!important}
 <label>Steel Rate (₹/KG)</label>
 <input type="number" id="steelRate" value="65">
 </div>
+
 <div class="field">
 <label>Binding Wire Rate (₹/KG)</label>
 <input type="number" id="wireRate" value="100">
@@ -217,6 +240,7 @@ button{display:none!important}
 <label>Binding Wire (%)</label>
 <input type="number" id="wirePercent" value="1.5">
 </div>
+
 <div class="field">
 <label>Steel Wastage (%)</label>
 <input type="number" id="wastage" value="3">
@@ -228,6 +252,7 @@ button{display:none!important}
 <label>Labour Rate (₹/KG)</label>
 <input type="number" id="labourRate" value="8">
 </div>
+
 <div class="field">
 <label>Other Charges (₹)</label>
 <input type="number" id="other" value="0">
@@ -241,6 +266,8 @@ CALCULATE ALL
 <button class="clear" onclick="resetAll()">
 CLEAR ALL
 </button>
+
+<!-- RESULT -->
 
 <div class="result" id="result">
 
@@ -297,9 +324,11 @@ let A=val("A");
 let B=val("B");
 let cover=val("cover");
 let sdia=val("sdia");
+
 let b90=val("bend90");
 let hook=val("hook135");
 let d135=val("deduct135");
+
 let stQty=val("stQty");
 
 let D=document.getElementById("customDia").value===""
@@ -341,9 +370,19 @@ return;
 }
 
 let perimeter=2*(CL+CW);
+
+// HOOK ADDITION
+
 let hookAdd=2*hook*sdia;
-let bendDeduct=4*b90*sdia;
-let bend135=2*d135*sdia;
+
+// MODIFIED BEND DEDUCTION FORMULAS
+// 90° = Number of bends × 2 × Diameter
+let bendDeduct=b90*2*sdia;
+
+// 135° = Number of bends × 3 × Diameter
+let bend135=d135*3*sdia;
+
+// FINAL CUTTING LENGTH
 
 let cutting=perimeter+hookAdd-bendDeduct-bend135;
 
@@ -353,19 +392,26 @@ return;
 }
 
 let totalStirrupLength=cutting*stQty;
-let stirrupWeight=(sdia*sdia/162)*(totalStirrupLength/1000);
+
+let stirrupWeight=(sdia*sdia/162)*
+(totalStirrupLength/1000);
 
 // STEEL CALCULATION
 
 let unitWeight=D*D/162;
+
 let oneBarWeight=unitWeight*L;
+
 let totalLength=L*Q;
+
 let mainWeight=oneBarWeight*Q;
 
 // COMBINED STEEL WEIGHT
 
 let baseWeight=mainWeight+stirrupWeight;
+
 let wasteWeight=baseWeight*wastage/100;
+
 let netWeight=baseWeight+wasteWeight;
 
 // RATE ANALYSIS
@@ -373,6 +419,7 @@ let netWeight=baseWeight+wasteWeight;
 let steelCost=netWeight*steelRate;
 
 let wireWeight=netWeight*wirePercent/100;
+
 let wireCost=wireWeight*wireRate;
 
 let labourCost=netWeight*labourRate;
@@ -387,7 +434,8 @@ document.getElementById("stResult").innerText=
 cutting.toFixed(2)+" mm";
 
 document.getElementById("stTotal").innerText=
-"Total for "+stQty+" Stirrups: "+totalStirrupLength.toFixed(2)+" mm";
+"Total for "+stQty+" Stirrups: "+
+totalStirrupLength.toFixed(2)+" mm";
 
 document.getElementById("weightResult").innerText=
 netWeight.toFixed(2)+" KG";
@@ -398,54 +446,172 @@ document.getElementById("tonResult").innerText=
 document.getElementById("costResult").innerText=
 "₹ "+totalCost.toFixed(2);
 
-// REPORT
+// COMPLETE CALCULATION REPORT
 
 document.getElementById("report").innerHTML=`
 
 <h4>PART A: STIRRUP CALCULATION</h4>
 
-<div class="line">Member: ${document.getElementById("member").value}</div>
-<div class="line">Length: ${A} mm | Width: ${B} mm</div>
-<div class="line">Clear Cover: ${cover} mm</div>
-<div class="line">Stirrup Diameter: ${sdia} mm</div>
-<div class="line">Centre Length = ${A} - 2 × ${cover} - ${sdia} = ${CL.toFixed(2)} mm</div>
-<div class="line">Centre Width = ${B} - 2 × ${cover} - ${sdia} = ${CW.toFixed(2)} mm</div>
-<div class="line">Perimeter = 2 × (${CL.toFixed(2)} + ${CW.toFixed(2)}) = ${perimeter.toFixed(2)} mm</div>
-<div class="line">Hook Addition = 2 × ${hook} × ${sdia} = ${hookAdd.toFixed(2)} mm</div>
-<div class="line">90° Deduction = 4 × ${b90} × ${sdia} = ${bendDeduct.toFixed(2)} mm</div>
-<div class="line">135° Deduction = 2 × ${d135} × ${sdia} = ${bend135.toFixed(2)} mm</div>
-<div class="line"><b>Cutting Length = ${cutting.toFixed(2)} mm</b></div>
-<div class="line">Total Stirrups = ${stQty}</div>
-<div class="line">Total Stirrup Length = ${totalStirrupLength.toFixed(2)} mm</div>
-<div class="line">Stirrup Weight = ${stirrupWeight.toFixed(3)} KG</div>
+<div class="line">
+Member: ${document.getElementById("member").value}
+</div>
+
+<div class="line">
+Length: ${A} mm | Width: ${B} mm
+</div>
+
+<div class="line">
+Clear Cover: ${cover} mm
+</div>
+
+<div class="line">
+Stirrup Diameter: ${sdia} mm
+</div>
+
+<div class="line">
+Centre Length = ${A} - 2 × ${cover} - ${sdia}
+= ${CL.toFixed(2)} mm
+</div>
+
+<div class="line">
+Centre Width = ${B} - 2 × ${cover} - ${sdia}
+= ${CW.toFixed(2)} mm
+</div>
+
+<div class="line">
+Perimeter = 2 × (${CL.toFixed(2)} + ${CW.toFixed(2)})
+= ${perimeter.toFixed(2)} mm
+</div>
+
+<div class="line">
+Hook Addition = 2 × ${hook} × ${sdia}
+= ${hookAdd.toFixed(2)} mm
+</div>
+
+<h4>BEND DEDUCTION DETAILS</h4>
+
+<div class="line">
+90° Bend Deduction
+= ${b90} × 2 × ${sdia}
+= ${bendDeduct.toFixed(2)} mm
+</div>
+
+<div class="line">
+135° Bend Deduction
+= ${d135} × 3 × ${sdia}
+= ${bend135.toFixed(2)} mm
+</div>
+
+<div class="line">
+<b>
+Cutting Length = ${cutting.toFixed(2)} mm
+</b>
+</div>
+
+<div class="line">
+Total Stirrups = ${stQty}
+</div>
+
+<div class="line">
+Total Stirrup Length =
+${totalStirrupLength.toFixed(2)} mm
+</div>
+
+<div class="line">
+Stirrup Weight =
+${stirrupWeight.toFixed(3)} KG
+</div>
 
 <h4>PART B: STEEL WEIGHT CALCULATION</h4>
 
-<div class="line">Formula = D² / 162</div>
-<div class="line">Unit Weight = ${D} × ${D} / 162 = ${unitWeight.toFixed(4)} KG/M</div>
-<div class="line">One Bar Weight = ${unitWeight.toFixed(4)} × ${L} = ${oneBarWeight.toFixed(3)} KG</div>
-<div class="line">Total Bar Length = ${L} × ${Q} = ${totalLength.toFixed(2)} M</div>
-<div class="line">Main Steel Weight = ${mainWeight.toFixed(3)} KG</div>
+<div class="line">
+Formula = D² / 162
+</div>
+
+<div class="line">
+Unit Weight = ${D} × ${D} / 162
+= ${unitWeight.toFixed(4)} KG/M
+</div>
+
+<div class="line">
+One Bar Weight =
+${unitWeight.toFixed(4)} × ${L}
+= ${oneBarWeight.toFixed(3)} KG
+</div>
+
+<div class="line">
+Total Bar Length = ${L} × ${Q}
+= ${totalLength.toFixed(2)} M
+</div>
+
+<div class="line">
+Main Steel Weight = ${mainWeight.toFixed(3)} KG
+</div>
 
 <h4>PART C: COMBINED STEEL QUANTITY</h4>
 
-<div class="line">Main Steel = ${mainWeight.toFixed(3)} KG</div>
-<div class="line">Stirrup Steel = ${stirrupWeight.toFixed(3)} KG</div>
-<div class="line">Basic Steel Weight = ${baseWeight.toFixed(3)} KG</div>
-<div class="line">Wastage (${wastage}%) = ${wasteWeight.toFixed(3)} KG</div>
-<div class="line"><b>Net Steel Weight = ${netWeight.toFixed(3)} KG</b></div>
+<div class="line">
+Main Steel = ${mainWeight.toFixed(3)} KG
+</div>
+
+<div class="line">
+Stirrup Steel = ${stirrupWeight.toFixed(3)} KG
+</div>
+
+<div class="line">
+Basic Steel Weight = ${baseWeight.toFixed(3)} KG
+</div>
+
+<div class="line">
+Wastage (${wastage}%) = ${wasteWeight.toFixed(3)} KG
+</div>
+
+<div class="line">
+<b>
+Net Steel Weight = ${netWeight.toFixed(3)} KG
+</b>
+</div>
 
 <h4>PART D: RATE ANALYSIS</h4>
 
-<div class="line">Steel Rate = ₹${steelRate}/KG</div>
-<div class="line">Steel Cost = ${netWeight.toFixed(3)} × ${steelRate} = ₹${steelCost.toFixed(2)}</div>
-<div class="line">Binding Wire Quantity (${wirePercent}%) = ${wireWeight.toFixed(3)} KG</div>
-<div class="line">Binding Wire Cost = ₹${wireCost.toFixed(2)}</div>
-<div class="line">Labour Cost = ${netWeight.toFixed(3)} × ${labourRate} = ₹${labourCost.toFixed(2)}</div>
-<div class="line">Other Charges = ₹${other.toFixed(2)}</div>
+<div class="line">
+Steel Rate = ₹${steelRate}/KG
+</div>
 
-<div class="line"><b>TOTAL ESTIMATED COST = ₹${totalCost.toFixed(2)}</b></div>
-<div class="line"><b>RATE PER KG = ₹${ratePerKg.toFixed(2)}</b></div>
+<div class="line">
+Steel Cost = ${netWeight.toFixed(3)} × ${steelRate}
+= ₹${steelCost.toFixed(2)}
+</div>
+
+<div class="line">
+Binding Wire Quantity (${wirePercent}%)
+= ${wireWeight.toFixed(3)} KG
+</div>
+
+<div class="line">
+Binding Wire Cost = ₹${wireCost.toFixed(2)}
+</div>
+
+<div class="line">
+Labour Cost = ${netWeight.toFixed(3)} × ${labourRate}
+= ₹${labourCost.toFixed(2)}
+</div>
+
+<div class="line">
+Other Charges = ₹${other.toFixed(2)}
+</div>
+
+<div class="line">
+<b>
+TOTAL ESTIMATED COST = ₹${totalCost.toFixed(2)}
+</b>
+</div>
+
+<div class="line">
+<b>
+RATE PER KG = ₹${ratePerKg.toFixed(2)}
+</b>
+</div>
 
 `;
 
@@ -457,25 +623,34 @@ behavior:"smooth"
 
 }
 
+// RESET ALL
+
 function resetAll(){
 
-document.querySelectorAll("input").forEach(el=>el.value="");
+document.querySelectorAll("input").forEach(el=>{
+el.value="";
+});
 
 document.getElementById("cover").value=40;
 document.getElementById("sdia").value=8;
+
 document.getElementById("bend90").value=2;
 document.getElementById("hook135").value=10;
-document.getElementById("deduct135").value=3;
+document.getElementById("deduct135").value=2;
+
 document.getElementById("stQty").value=1;
 
 document.getElementById("dia").value=12;
+
 document.getElementById("barLength").value=12;
 document.getElementById("quantity").value=1;
 
 document.getElementById("steelRate").value=65;
 document.getElementById("wireRate").value=100;
+
 document.getElementById("wirePercent").value=1.5;
 document.getElementById("wastage").value=3;
+
 document.getElementById("labourRate").value=8;
 document.getElementById("other").value=0;
 
@@ -491,5 +666,6 @@ if ("serviceWorker" in navigator) {
   });
 }
 </script>
+
 </body>
 </html>
