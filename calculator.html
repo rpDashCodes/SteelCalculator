@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Civil Engineering Calculator</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+font-family:Arial,sans-serif;
+background:#eef2f7;
+padding:15px;color:#222
+}
+.container{
+max-width:650px;margin:auto;
+background:white;border-radius:13px;
+overflow:hidden;box-shadow:0 4px 18px #0002
+}
+.header{
+background:#173b68;color:white;
+text-align:center;padding:23px
+}
+.header h2{font-size:21px;margin-bottom:7px}
+.header p{font-size:12px;color:#dce8f7}
+.content{padding:20px}
+.section{
+font-size:16px;font-weight:bold;
+color:#173b68;margin:22px 0 13px;
+border-left:4px solid #1685db;padding-left:9px
+}
+label{
+display:block;font-size:13px;
+font-weight:bold;margin-bottom:6px;color:#444
+}
+input,select{
+width:100%;padding:12px;
+border:1px solid #ccd4df;
+border-radius:7px;font-size:15px;
+background:white;min-width:0
+}
+.field{margin-bottom:13px;min-width:0}
+.row{
+display:grid;grid-template-columns:1fr 1fr;gap:12px
+}
+.unit{font-size:11px;color:#777;margin-top:4px}
+button{
+width:100%;padding:14px;border:0;
+border-radius:7px;font-size:15px;
+font-weight:bold;margin-top:12px;cursor:pointer
+}
+.calculate{background:#0878d1;color:white}
+.clear{background:#e8edf3;color:#333}
+.print{background:#16834b;color:white}
+.result{
+display:none;margin-top:20px;
+padding:15px;background:#eaf6ff;
+border:1px solid #b9dcf7;border-radius:10px
+}
+.answer{
+background:#0878d1;color:white;
+text-align:center;padding:18px;
+border-radius:8px;margin:12px 0
+}
+.answer h1{font-size:29px;margin:8px}
+.process{
+background:white;padding:13px;
+border-radius:8px;font-size:13px;
+line-height:1.9;overflow-wrap:anywhere
+}
+.process h4{color:#173b68;margin:10px 0}
+.line{border-bottom:1px dashed #ddd;padding:7px 0}
+.note{font-size:11px;color:#666;margin-top:12px;line-height:1.5}
+.footer{text-align:center;padding:15px;color:#888;font-size:11px}
+@media(max-width:380px){
+.row{gap:8px}
+.content{padding:14px}
+}
+@media print{
+body{background:white;padding:0}
+.container{max-width:100%;box-shadow:none}
+.header{background:#173b68!important;color:white!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.content{padding:12px}
+button{display:none!important}
+.result{display:block!important;background:white}
+.answer{background:#0878d1!important;color:white!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.process{border:1px solid #ddd}
+.section{break-after:avoid}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="header">
+<h2>CIVIL ENGINEERING CALCULATOR</h2>
+<p>BBS • STEEL WEIGHT • RATE ANALYSIS</p>
+</div>
+
+<div class="content">
+
+<!-- STIRRUP -->
+
+<div class="section">1. STIRRUP CUTTING LENGTH</div>
+
+<div class="field">
+<label>Select Member</label>
+<select id="member">
+<option>Column</option>
+<option>Beam</option>
+</select>
+</div>
+
+<div class="row">
+<div class="field">
+<label>Length (A)</label>
+<input type="number" id="A" placeholder="mm">
+</div>
+<div class="field">
+<label>Width (B)</label>
+<input type="number" id="B" placeholder="mm">
+</div>
+</div>
+
+<div class="row">
+<div class="field">
+<label>Clear Cover (mm)</label>
+<input type="number" id="cover" value="40">
+</div>
+<div class="field">
+<label>Bar Diameter (mm)</label>
+<input type="number" id="sdia" value="8">
+</div>
+</div>
+
+<div class="field">
+<label>90° Bend Deduction (d)</label>
+<input type="number" id="bend90" value="2">
+</div>
+
+<div class="field">
+<label>135° Hook Length (d)</label>
+<input type="number" id="hook135" value="10">
+</div>
+
+<div class="field">
+<label>135° Bend Deduction (d)</label>
+<input type="number" id="deduct135" value="3">
+</div>
+
+<div class="field">
+<label>Number of Stirrups</label>
+<input type="number" id="stQty" value="1">
+</div>
+
+<!-- STEEL -->
+
+<div class="section">2. STEEL BAR WEIGHT</div>
+
+<div class="field">
+<label>Bar Diameter</label>
+<select id="dia">
+<option value="6">6 mm</option>
+<option value="8">8 mm</option>
+<option value="10">10 mm</option>
+<option value="12" selected>12 mm</option>
+<option value="16">16 mm</option>
+<option value="20">20 mm</option>
+<option value="25">25 mm</option>
+<option value="28">28 mm</option>
+<option value="32">32 mm</option>
+<option value="36">36 mm</option>
+<option value="40">40 mm</option>
+</select>
+</div>
+
+<div class="field">
+<label>Custom Diameter (Optional)</label>
+<input type="number" id="customDia" placeholder="Enter diameter">
+</div>
+
+<div class="row">
+<div class="field">
+<label>Length of One Bar (Meter)</label>
+<input type="number" id="barLength" value="12">
+</div>
+<div class="field">
+<label>Number of Bars</label>
+<input type="number" id="quantity" value="1">
+</div>
+</div>
+
+<!-- RATE ANALYSIS -->
+
+<div class="section">3. STEEL RATE ANALYSIS</div>
+
+<div class="row">
+<div class="field">
+<label>Steel Rate (₹/KG)</label>
+<input type="number" id="steelRate" value="65">
+</div>
+<div class="field">
+<label>Binding Wire Rate (₹/KG)</label>
+<input type="number" id="wireRate" value="100">
+</div>
+</div>
+
+<div class="row">
+<div class="field">
+<label>Binding Wire (%)</label>
+<input type="number" id="wirePercent" value="1.5">
+</div>
+<div class="field">
+<label>Steel Wastage (%)</label>
+<input type="number" id="wastage" value="3">
+</div>
+</div>
+
+<div class="row">
+<div class="field">
+<label>Labour Rate (₹/KG)</label>
+<input type="number" id="labourRate" value="8">
+</div>
+<div class="field">
+<label>Other Charges (₹)</label>
+<input type="number" id="other" value="0">
+</div>
+</div>
+
+<button class="calculate" onclick="calculateAll()">
+CALCULATE ALL
+</button>
+
+<button class="clear" onclick="resetAll()">
+CLEAR ALL
+</button>
+
+<div class="result" id="result">
+
+<h3>COMPLETE CALCULATION REPORT</h3>
+
+<div class="answer">
+<p>TOTAL STIRRUP CUTTING LENGTH</p>
+<h1 id="stResult">0 mm</h1>
+<p id="stTotal">Total: 0 mm</p>
+</div>
+
+<div class="answer">
+<p>TOTAL STEEL WEIGHT</p>
+<h1 id="weightResult">0 KG</h1>
+<p id="tonResult">0 MT</p>
+</div>
+
+<div class="answer">
+<p>FINAL RATE ANALYSIS</p>
+<h1 id="costResult">₹ 0</h1>
+<p>Estimated Total Amount</p>
+</div>
+
+<div class="process" id="report"></div>
+
+<button class="print" onclick="window.print()">
+PRINT FULL CALCULATION
+</button>
+
+<div class="note">
+Note: This is an estimated steel cost analysis.
+Actual rates, applicable taxes, transport and site
+conditions should be verified before billing.
+</div>
+
+</div>
+</div>
+
+<div class="footer">
+CIVIL ENGINEERING TOOLS | BBS & RATE ANALYSIS
+</div>
+
+</div>
+
+<script>
+
+function val(id){
+return Number(document.getElementById(id).value);
+}
+
+function calculateAll(){
+
+let A=val("A");
+let B=val("B");
+let cover=val("cover");
+let sdia=val("sdia");
+let b90=val("bend90");
+let hook=val("hook135");
+let d135=val("deduct135");
+let stQty=val("stQty");
+
+let D=document.getElementById("customDia").value===""
+?val("dia"):val("customDia");
+
+let L=val("barLength");
+let Q=val("quantity");
+
+let steelRate=val("steelRate");
+let wireRate=val("wireRate");
+let wirePercent=val("wirePercent");
+let wastage=val("wastage");
+let labourRate=val("labourRate");
+let other=val("other");
+
+let values=[
+A,B,cover,sdia,b90,hook,d135,stQty,
+D,L,Q,steelRate,wireRate,wirePercent,
+wastage,labourRate,other
+];
+
+if(values.some(x=>!Number.isFinite(x)||x<0)||
+A<=0||B<=0||sdia<=0||stQty<=0||
+D<=0||L<=0||Q<=0||
+steelRate<=0){
+
+alert("Please enter valid positive values.");
+return;
+}
+
+// STIRRUP CALCULATION
+
+let CL=A-2*cover-sdia;
+let CW=B-2*cover-sdia;
+
+if(CL<=0||CW<=0){
+alert("Clear cover is too large.");
+return;
+}
+
+let perimeter=2*(CL+CW);
+let hookAdd=2*hook*sdia;
+let bendDeduct=4*b90*sdia;
+let bend135=2*d135*sdia;
+
+let cutting=perimeter+hookAdd-bendDeduct-bend135;
+
+if(cutting<=0){
+alert("Invalid stirrup cutting length. Check bend inputs.");
+return;
+}
+
+let totalStirrupLength=cutting*stQty;
+let stirrupWeight=(sdia*sdia/162)*(totalStirrupLength/1000);
+
+// STEEL CALCULATION
+
+let unitWeight=D*D/162;
+let oneBarWeight=unitWeight*L;
+let totalLength=L*Q;
+let mainWeight=oneBarWeight*Q;
+
+// COMBINED STEEL WEIGHT
+
+let baseWeight=mainWeight+stirrupWeight;
+let wasteWeight=baseWeight*wastage/100;
+let netWeight=baseWeight+wasteWeight;
+
+// RATE ANALYSIS
+
+let steelCost=netWeight*steelRate;
+
+let wireWeight=netWeight*wirePercent/100;
+let wireCost=wireWeight*wireRate;
+
+let labourCost=netWeight*labourRate;
+
+let totalCost=steelCost+wireCost+labourCost+other;
+
+let ratePerKg=netWeight>0?totalCost/netWeight:0;
+
+// DISPLAY RESULTS
+
+document.getElementById("stResult").innerText=
+cutting.toFixed(2)+" mm";
+
+document.getElementById("stTotal").innerText=
+"Total for "+stQty+" Stirrups: "+totalStirrupLength.toFixed(2)+" mm";
+
+document.getElementById("weightResult").innerText=
+netWeight.toFixed(2)+" KG";
+
+document.getElementById("tonResult").innerText=
+(netWeight/1000).toFixed(4)+" MT";
+
+document.getElementById("costResult").innerText=
+"₹ "+totalCost.toFixed(2);
+
+// REPORT
+
+document.getElementById("report").innerHTML=`
+
+<h4>PART A: STIRRUP CALCULATION</h4>
+
+<div class="line">Member: ${document.getElementById("member").value}</div>
+<div class="line">Length: ${A} mm | Width: ${B} mm</div>
+<div class="line">Clear Cover: ${cover} mm</div>
+<div class="line">Stirrup Diameter: ${sdia} mm</div>
+<div class="line">Centre Length = ${A} - 2 × ${cover} - ${sdia} = ${CL.toFixed(2)} mm</div>
+<div class="line">Centre Width = ${B} - 2 × ${cover} - ${sdia} = ${CW.toFixed(2)} mm</div>
+<div class="line">Perimeter = 2 × (${CL.toFixed(2)} + ${CW.toFixed(2)}) = ${perimeter.toFixed(2)} mm</div>
+<div class="line">Hook Addition = 2 × ${hook} × ${sdia} = ${hookAdd.toFixed(2)} mm</div>
+<div class="line">90° Deduction = 4 × ${b90} × ${sdia} = ${bendDeduct.toFixed(2)} mm</div>
+<div class="line">135° Deduction = 2 × ${d135} × ${sdia} = ${bend135.toFixed(2)} mm</div>
+<div class="line"><b>Cutting Length = ${cutting.toFixed(2)} mm</b></div>
+<div class="line">Total Stirrups = ${stQty}</div>
+<div class="line">Total Stirrup Length = ${totalStirrupLength.toFixed(2)} mm</div>
+<div class="line">Stirrup Weight = ${stirrupWeight.toFixed(3)} KG</div>
+
+<h4>PART B: STEEL WEIGHT CALCULATION</h4>
+
+<div class="line">Formula = D² / 162</div>
+<div class="line">Unit Weight = ${D} × ${D} / 162 = ${unitWeight.toFixed(4)} KG/M</div>
+<div class="line">One Bar Weight = ${unitWeight.toFixed(4)} × ${L} = ${oneBarWeight.toFixed(3)} KG</div>
+<div class="line">Total Bar Length = ${L} × ${Q} = ${totalLength.toFixed(2)} M</div>
+<div class="line">Main Steel Weight = ${mainWeight.toFixed(3)} KG</div>
+
+<h4>PART C: COMBINED STEEL QUANTITY</h4>
+
+<div class="line">Main Steel = ${mainWeight.toFixed(3)} KG</div>
+<div class="line">Stirrup Steel = ${stirrupWeight.toFixed(3)} KG</div>
+<div class="line">Basic Steel Weight = ${baseWeight.toFixed(3)} KG</div>
+<div class="line">Wastage (${wastage}%) = ${wasteWeight.toFixed(3)} KG</div>
+<div class="line"><b>Net Steel Weight = ${netWeight.toFixed(3)} KG</b></div>
+
+<h4>PART D: RATE ANALYSIS</h4>
+
+<div class="line">Steel Rate = ₹${steelRate}/KG</div>
+<div class="line">Steel Cost = ${netWeight.toFixed(3)} × ${steelRate} = ₹${steelCost.toFixed(2)}</div>
+<div class="line">Binding Wire Quantity (${wirePercent}%) = ${wireWeight.toFixed(3)} KG</div>
+<div class="line">Binding Wire Cost = ₹${wireCost.toFixed(2)}</div>
+<div class="line">Labour Cost = ${netWeight.toFixed(3)} × ${labourRate} = ₹${labourCost.toFixed(2)}</div>
+<div class="line">Other Charges = ₹${other.toFixed(2)}</div>
+
+<div class="line"><b>TOTAL ESTIMATED COST = ₹${totalCost.toFixed(2)}</b></div>
+<div class="line"><b>RATE PER KG = ₹${ratePerKg.toFixed(2)}</b></div>
+
+`;
+
+document.getElementById("result").style.display="block";
+
+document.getElementById("result").scrollIntoView({
+behavior:"smooth"
+});
+
+}
+
+function resetAll(){
+
+document.querySelectorAll("input").forEach(el=>el.value="");
+
+document.getElementById("cover").value=40;
+document.getElementById("sdia").value=8;
+document.getElementById("bend90").value=2;
+document.getElementById("hook135").value=10;
+document.getElementById("deduct135").value=3;
+document.getElementById("stQty").value=1;
+
+document.getElementById("dia").value=12;
+document.getElementById("barLength").value=12;
+document.getElementById("quantity").value=1;
+
+document.getElementById("steelRate").value=65;
+document.getElementById("wireRate").value=100;
+document.getElementById("wirePercent").value=1.5;
+document.getElementById("wastage").value=3;
+document.getElementById("labourRate").value=8;
+document.getElementById("other").value=0;
+
+document.getElementById("result").style.display="none";
+
+}
+
+</script>
+</body>
+</html>
