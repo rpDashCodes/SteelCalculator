@@ -1,4 +1,4 @@
-const CACHE_NAME = "civil-calc-v1";
+const CACHE_NAME = "BBS-calc-v2";
 const FILES_TO_CACHE = [
   "./",
   "./index.html",

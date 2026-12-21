@@ -1,6 +1,6 @@
 {
-  "name": "Civil Engineering Calculator",
-  "short_name": "Civil Calc",
+  "name": "BBS CALCULATOR",
+  "short_name": "BBS Calc",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
